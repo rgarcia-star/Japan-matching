@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Early Japan Matching Activity</title>
+<meta name="claude:search" content="A drag-and-drop matching worksheet for a 7th grade unit on early Japan. Students drag definitions onto vocabulary terms such as Shinto, Kana, Nara and Prince Shotoku, then check their answers. Works with mouse, touch or tap-to-place.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef2f6;--ink:#1b2540;--card:#fff;--line:#b9c3d6;--acc:#2f3f8f;--accink:#fff;--ok:#1f7a4d;--okbg:#dff3e8;--bad:#b3261e;--badbg:#fbe3e1;--slot:#f7f9fc;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12172a;--ink:#e7ebf7;--card:#1e2540;--line:#44507a;--acc:#9fb0ff;--accink:#12172a;--ok:#6fd6a0;--okbg:#17372b;--bad:#ff9d94;--badbg:#44201f;--slot:#171d34;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12172a;--ink:#e7ebf7;--card:#1e2540;--line:#44507a;--acc:#9fb0ff;--accink:#12172a;--ok:#6fd6a0;--okbg:#17372b;--bad:#ff9d94;--badbg:#44201f;--slot:#171d34;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 "Avenir Next","Trebuchet MS",system-ui,sans-serif}
+header{padding:1rem 1rem .5rem;max-width:1200px;margin:0 auto}
+h1{margin:0 0 .25rem;font:700 1.6rem/1.2 Georgia,"Times New Roman",serif}
+header p{margin:.2rem 0 .8rem}
+.bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center}
+.bar input{font:inherit;padding:.45rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);min-width:12rem}
+button{font:inherit;font-weight:600;padding:.5rem .9rem;border-radius:6px;border:1px solid var(--acc);background:var(--card);color:var(--acc);cursor:pointer}
+button.main{background:var(--acc);color:var(--accink)}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#status{font-weight:600;margin-left:auto}
+.wrap{display:grid;grid-template-columns:1fr;gap:.75rem;max-width:1200px;margin:0 auto;padding:.5rem 1rem 2rem}
+aside{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;grid-row:1}
+#bank{background:var(--card);border:2px solid var(--acc);border-radius:10px;padding:.5rem;display:flex;flex-direction:column;gap:.4rem;max-height:34vh;overflow:auto}
+#bank:empty::before{content:"All definitions placed. Press Check answers.";padding:.5rem}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:6px;padding:.45rem .6rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:.95rem}
+.card.sel{outline:3px solid var(--acc)}
+.card.lift{opacity:.3}
+.card.ok{background:var(--okbg);border-left-color:var(--ok)}
+.card.bad{background:var(--badbg);border-left-color:var(--bad)}
+.ghost{position:fixed;z-index:99;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.3);left:0;top:0;opacity:.95}
+#terms{display:flex;flex-direction:column;gap:.5rem}
+.term{display:grid;grid-template-columns:8.5rem 1fr;gap:.6rem;align-items:center}
+.term b{font-size:1.02rem}
+.slot{min-height:3rem;border:2px dashed var(--line);border-radius:8px;background:var(--slot);padding:.2rem;display:flex;align-items:stretch}
+.slot>.card{flex:1}
+.slot.over{border-color:var(--acc);border-style:solid;background:var(--card)}
+@media (min-width:900px){
+.wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+aside{grid-column:2;grid-row:1;top:calc(.75rem + env(safe-area-inset-top,0px))}
+#terms{grid-column:1;grid-row:1}
+#bank{max-height:calc(100vh - 2rem)}
+.term{grid-template-columns:10rem 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Early Japan: Matching Activity</h1>
+<p>Drag each definition onto the term it describes. You can also tap a definition, then tap a term.</p>
+<div class="bar">
+<input id="nm" placeholder="Your name" aria-label="Your name">
+<button class="main" id="chk">Check answers</button>
+<button id="rst">Start over</button>
+<span id="status" aria-live="polite"></span>
+</div>
+</header>
+<div class="wrap">
+<aside><div id="bank" aria-label="Definitions"></div></aside>
+<div id="terms"></div>
+</div>
+<script>
+var T=[
+["Aristocrats","Held all high positions in government"],
+["Chang\u2019an","Capital city with an area of 35 square miles and a population of 2 million"],
+["Shinto","Japan\u2019s original belief system that expresses love and respect for nature"],
+["Sheng","A Chinese wind instrument"],
+["Kanji","Chinese writing"],
+["Kami","Spirits that are part of the natural world (ex: water) and part of Japan\u2019s original religion"],
+["Kana","A simplified version of the Chinese writing system to help Japanese with sound, grammar, and pronunciation. These borrowed letters added syllables to the Japanese language"],
+["Emperor Tenmu & Empress Jito","Together they reformed and strengthened Japan\u2019s government by removing land from clan leaders, then redistributed it to all free men and women who were willing to pay heavy taxes"],
+["Nara","Japan\u2019s capital city, modeled after Chang\u2019an but without a wall"],
+["Seventeen Article Constitution","Granted sole power to the Japanese emperor"],
+["Prince Shotoku","He based many changes on Confucian beliefs and enforced the idea of a single ruler"],
+["Pagodas","Tower-like buildings with 3, 5, 7, or 9 roofs"],
+["uji","The Japanese word for clans; semi-independent leaders who fought among each other for land"],
+["Stupa","Roof shaped like an upside-down bowl"],
+["Eightfold Path","Part of Buddhism that served as a guide or moral code to enlightenment"],
+["Mahayana","A new form of Buddhism that arose and stressed that all could reach Nirvana"],
+["Tanka","Style of poetry with 31 syllables in 5 lines of 5, 7, 5, 7, and 7 syllables, devoted to love and the beauty of nature"]
+];
+var $=function(i){return document.getElementById(i)},bank=$("bank"),terms=$("terms"),st=$("status");
+var sel=null,drag=null,justDragged=false;
+T.forEach(function(t,i){
+  var r=document.createElement("div");r.className="term";
+  r.innerHTML="<b></b><div class='slot' data-i='"+i+"'></div>";
+  r.firstChild.textContent=t[0];terms.appendChild(r);
+});
+function fill(){
+  bank.innerHTML="";
+  T.map(function(t,i){return i}).sort(function(){return Math.random()-.5}).forEach(function(i){
+    var c=document.createElement("div");c.className="card";c.tabIndex=0;c.dataset.i=i;c.textContent=T[i][1];bank.appendChild(c);
+  });
+  document.querySelectorAll(".slot").forEach(function(s){s.innerHTML=""});
+  sel=null;st.textContent="";
+}
+function count(){return document.querySelectorAll(".slot>.card").length}
+function clearMarks(){document.querySelectorAll(".card.ok,.card.bad").forEach(function(c){c.classList.remove("ok","bad")})}
+function place(card,target){
+  if(!card||!target)return;
+  var slot=target.closest(".slot");
+  if(slot){
+    var old=slot.querySelector(".card");
+    if(old&&old!==card){bank.appendChild(old)}
+    slot.appendChild(card);
+  }else{bank.appendChild(card)}
+  card.classList.remove("ok","bad","sel");sel=null;
+  st.textContent=count()+" of "+T.length+" matched";
+}
+function under(x,y){
+  var e=document.elementFromPoint(x,y);if(!e)return null;
+  return e.closest(".slot")||e.closest("#bank");
+}
+document.addEventListener("pointerdown",function(e){
+  var c=e.target.closest(".card");if(!c||e.button>0)return;
+  drag={c:c,x:e.clientX,y:e.clientY,moved:false,g:null,w:c.offsetWidth};
+});
+document.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){
+    drag.moved=true;drag.g=drag.c.cloneNode(true);drag.g.className="card ghost";
+    drag.g.style.width=drag.w+"px";document.body.appendChild(drag.g);drag.c.classList.add("lift");
+  }
+  if(!drag.moved)return;
+  drag.g.style.transform="translate("+(e.clientX-drag.w/2)+"px,"+(e.clientY-20)+"px)";
+  document.querySelectorAll(".slot.over").forEach(function(s){s.classList.remove("over")});
+  var t=under(e.clientX,e.clientY);if(t&&t.classList.contains("slot"))t.classList.add("over");
+  if(e.clientY<70)window.scrollBy(0,-14);else if(e.clientY>innerHeight-70)window.scrollBy(0,14);
+});
+function endDrag(e){
+  if(!drag)return;
+  var d=drag;drag=null;
+  if(!d.moved)return;
+  justDragged=true;setTimeout(function(){justDragged=false},0);
+  d.g.remove();d.c.classList.remove("lift");
+  document.querySelectorAll(".slot.over").forEach(function(s){s.classList.remove("over")});
+  var t=under(e.clientX,e.clientY);
+  if(t)place(d.c,t);
+}
+document.addEventListener("pointerup",endDrag);
+document.addEventListener("pointercancel",function(){if(drag&&drag.moved){drag.g.remove();drag.c.classList.remove("lift")}drag=null});
+document.addEventListener("click",function(e){
+  if(justDragged)return;
+  var c=e.target.closest(".card");
+  if(c){
+    if(sel===c){c.classList.remove("sel");sel=null;return}
+    if(sel&&sel.parentNode!==c.parentNode&&c.closest(".slot")){place(sel,c.closest(".slot"));return}
+    if(sel)sel.classList.remove("sel");sel=c;c.classList.add("sel");return;
+  }
+  if(sel){var t=e.target.closest(".slot")||e.target.closest("#bank");if(t)place(sel,t)}
+});
+document.addEventListener("keydown",function(e){
+  if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("card")){e.preventDefault();e.target.click()}
+});
+$("chk").onclick=function(){
+  var ok=0,n=0;
+  document.querySelectorAll(".slot").forEach(function(s){
+    var c=s.querySelector(".card");if(!c)return;n++;
+    if(c.dataset.i===s.dataset.i){ok++;c.classList.add("ok");c.classList.remove("bad")}
+    else{c.classList.add("bad");c.classList.remove("ok")}
+  });
+  var nm=$("nm").value.trim();
+  st.textContent=(nm?nm+": ":"")+ok+" of "+T.length+" correct"+(n<T.length?" ("+(T.length-n)+" not placed)":"")+(ok===T.length?" \u2013 great work!":"");
+};
+$("rst").onclick=fill;
+fill();
+</script>
+</body>
+</html>
